@@ -263,17 +263,21 @@ class VPNDataCollector(object):
           - 1.2.3.4(5678)           (IPv4 with port, alternative)
           - ::ffff:1.2.3.4          (IPv6, no port)
           - udp4:1.2.3.4:5678       (IPv4 with protocol prefix, 2.7+)
+          - tcp4-server:1.2.3.4:5678 (IPv4 with protocol prefix, 2.7+, TCP server)
           - udp6:::ffff:1.2.3.4     (IPv6 with protocol prefix, 2.7+)
+          - udp6:[2001:db8::1]:5678 (IPv6 with protocol prefix and port, 2.7+)
 
         Returns (address, port, protocol) tuple.
         """
         protocol = None
-        for prefix in ('udp4:', 'udp6:', 'tcp4:', 'tcp6:'):
+        for prefix in ('udp4:', 'udp6:', 'tcp4:', 'tcp6:', 'tcp4-server:', 'tcp6-server:'):
             if remote_str.startswith(prefix):
-                protocol = prefix[:-1]
+                protocol = prefix[:4]
                 remote_str = remote_str[len(prefix):]
                 break
-        if remote_str.count(':') == 1:
+        if remote_str.startswith('['):
+            remote, port = remote_str[1:].split(']:')
+        elif remote_str.count(':') == 1:
             remote, port = remote_str.split(':')
         elif '(' in remote_str:
             remote, port = remote_str.split('(')
